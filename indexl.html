@@ -1,0 +1,2309 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Horský Sprievodca</title>
+    
+    <!-- Načítanie písiem Poppins a Open Sans z Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* =========================================================
+           FAREBNÁ PALETA WEBU (Stačí zmeniť tu a zmení sa celý web)
+           ========================================================= */
+        :root {
+            --hlavna-tmava: #2c3e50;          /* Tmavomodrá (hlavička, nadpisy, štatistiky) */
+            --hlavna-tmavsia: #1a252f;        /* Ešte tmavšia modrá (pätička) */
+            --primarna-zelena: #27ae60;       /* Hlavná zelená (tlačidlá, nadpisy kariet, okraje) */
+            --primarna-zelena-hover: #219653; /* Tmavšia zelená po prejdení myšou */
+            --akcent: #1abc9c;                /* Tyrkysový akcent (odkazy v menu, čísla v štatistikách) */
+            
+            --pozadie-svetle: #f4f7f6;        /* Jemné sivkasté pozadie sekcií */
+            --pozadie-biele: #ffffff;         /* Čisté biele pozadie */
+            --text-tmavy: #333333;            /* Základný text */
+            --text-stredny: #555555;          /* Popisy v kartách a odsekoch */
+            --text-svetly: #ffffff;           /* Biely text na tmavom pozadí */
+            --okraj-jemny: #e2e8e6;           /* Jemný okraj pre tlačidlá a polia */
+            --okraj-vstupu: #cccccc;          /* Okraj formulárových polí */
+            --oddelovac-karty: #eeeeee;       /* Oddeľovacia čiara v karte */
+            --tien-karta: rgba(0, 0, 0, 0.1); /* Tieň kariet a formulárov */
+        }
+
+        /* TMÁVÝ REŽIM (aktivuje sa triedou .tmavy-rezim na <body>) */
+        body.tmavy-rezim {
+            --hlavna-tmava: #141d26;
+            --hlavna-tmavsia: #0e141b;
+            --primarna-zelena: #2ecc71;
+            --primarna-zelena-hover: #27ae60;
+            --akcent: #2dd4bf;
+
+            --pozadie-svetle: #18222d;
+            --pozadie-biele: #1f2b38;
+            --text-tmavy: #e6edf3;
+            --text-stredny: #b4c2d0;
+            --text-svetly: #f0f6fc;
+            --okraj-jemny: #2d3d4e;
+            --okraj-vstupu: #3b4f63;
+            --oddelovac-karty: #2b3b4b;
+            --tien-karta: rgba(0, 0, 0, 0.35);
+        }
+
+        /* Plynulé posúvanie stránky po kliknutí na odkaz */
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: 85px;
+        }
+
+        /* Základné resetovanie štýlov */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* Základné písmo pre texty na celej stránke: Open Sans */
+        body {
+            font-family: 'Open Sans', sans-serif;
+            color: var(--text-tmavy);
+            background-color: var(--pozadie-biele);
+            line-height: 1.6;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        /* Moderné písmo pre všetky nadpisy, logo a tlačidlá: Poppins */
+        h1, h2, h3, .logo, .autor-meno, .btn, .stat-cislo, .filter-btn, .footer-stlpec h3, .tema-tlacidlo {
+            font-family: 'Poppins', sans-serif;
+        }
+
+        /* 1. HLAVIČKA (HEADER) - pevne hore s jemným tieňom */
+        header {
+            background-color: var(--hlavna-tmava);
+            color: var(--text-svetly);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 20px;
+            padding: 12px 40px;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            transition: background-color 0.3s ease;
+        }
+
+        .hlavicka-lava {
+            display: flex;
+            align-items: center;
+            gap: 18px;
+            min-width: 0;
+        }
+
+        .logo {
+            font-size: 1.2rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            white-space: nowrap;
+        }
+
+        .autor-info {
+            border-left: 1px solid rgba(255, 255, 255, 0.22);
+            padding-left: 16px;
+            max-width: 440px;
+        }
+
+        .autor-meno {
+            font-size: 0.92rem;
+            font-weight: 700;
+            color: var(--akcent);
+            line-height: 1.25;
+        }
+
+        .autor-popis {
+            font-size: 0.78rem;
+            color: rgba(255, 255, 255, 0.85);
+            line-height: 1.35;
+            margin-top: 2px;
+        }
+
+        .hlavicka-prava {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-shrink: 0;
+        }
+
+        nav {
+            display: flex;
+            gap: 16px;
+        }
+
+        nav a {
+            color: var(--text-svetly);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: color 0.3s;
+            white-space: nowrap;
+        }
+
+        nav a:hover {
+            color: var(--akcent);
+        }
+
+        /* Prepínač tmavého a svetlého režimu v menu */
+        .tema-tlacidlo {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            background-color: rgba(255, 255, 255, 0.1);
+            color: var(--text-svetly);
+            border: 1px solid rgba(255, 255, 255, 0.22);
+            padding: 7px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+            white-space: nowrap;
+        }
+
+        .tema-tlacidlo:hover {
+            background-color: rgba(255, 255, 255, 0.18);
+            border-color: var(--akcent);
+            color: var(--akcent);
+        }
+
+        .tema-tlacidlo svg {
+            width: 16px;
+            height: 16px;
+            flex-shrink: 0;
+        }
+
+        /* Tlačidlo pre hamburger menu (na širokom desktope je skryté) */
+        .menu-tlacidlo {
+            display: none;
+            background: none;
+            border: none;
+            color: var(--text-svetly);
+            font-size: 1.8rem;
+            cursor: pointer;
+            line-height: 1;
+        }
+
+        /* 2. ÚVODNÁ SEKCIA (HERO) */
+        .hero {
+            background: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)), 
+                        url('https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1200&q=80') no-repeat center center/cover;
+            height: 75vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            color: #ffffff;
+            padding: 0 20px;
+        }
+
+        .hero h1 {
+            font-size: 2.6rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+
+        .hero p {
+            font-size: 1.1rem;
+            margin-bottom: 25px;
+        }
+
+        .btn {
+            background-color: var(--primarna-zelena);
+            color: #ffffff;
+            padding: 12px 25px;
+            text-decoration: none;
+            border-radius: 5px;
+            font-weight: 600;
+            display: inline-block;
+            transition: background 0.3s;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+        }
+
+        .btn:hover {
+            background-color: var(--primarna-zelena-hover);
+        }
+
+        /* 2.5 PÁS SO ŠTATISTIKAMI */
+        .statistiky-section {
+            background-color: var(--hlavna-tmava);
+            color: var(--text-svetly);
+            padding: 35px 40px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            transition: background-color 0.3s ease;
+        }
+
+        .statistiky-container {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            max-width: 1100px;
+            margin: 0 auto;
+            flex-wrap: wrap;
+            gap: 25px;
+            text-align: center;
+        }
+
+        .stat-polozka {
+            min-width: 180px;
+        }
+
+        .stat-cislo {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--akcent);
+            line-height: 1.2;
+            margin-bottom: 5px;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .stat-popis {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        /* 3. SEKCIA TRASY, VYHĽADÁVANIE A FILTROVACIE TLAČIDLÁ */
+        .trasy-section {
+            padding: 60px 40px;
+            background-color: var(--pozadie-svetle);
+            text-align: center;
+            transition: background-color 0.3s ease;
+        }
+
+        .trasy-section h2 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 25px;
+            color: var(--text-tmavy);
+        }
+
+        .vyhladavanie-obal {
+            max-width: 440px;
+            margin: 0 auto 20px;
+            position: relative;
+        }
+
+        .vyhladavanie-input {
+            width: 100%;
+            padding: 11px 16px;
+            border: 2px solid var(--okraj-vstupu);
+            border-radius: 25px;
+            font-family: inherit;
+            font-size: 0.95rem;
+            background-color: var(--pozadie-biele);
+            color: var(--text-tmavy);
+            box-shadow: 0 2px 6px var(--tien-karta);
+            transition: border-color 0.25s ease, background-color 0.3s ease;
+        }
+
+        .vyhladavanie-input::placeholder {
+            color: var(--text-stredny);
+        }
+
+        .vyhladavanie-input:focus {
+            outline: none;
+            border-color: var(--primarna-zelena);
+        }
+
+        .ziadne-trasy {
+            display: none;
+            max-width: 500px;
+            margin: 10px auto 0;
+            padding: 18px 22px;
+            border-radius: 8px;
+            background-color: var(--pozadie-biele);
+            color: var(--text-stredny);
+            box-shadow: 0 4px 8px var(--tien-karta);
+            font-size: 0.95rem;
+        }
+
+        .ziadne-trasy.viditelne {
+            display: block;
+        }
+
+        .filter-tlacidla {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 35px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            background-color: var(--pozadie-biele);
+            color: var(--text-tmavy);
+            border: 2px solid var(--hlavna-tmava);
+            padding: 8px 20px;
+            border-radius: 25px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .filter-btn:hover {
+            background-color: var(--hlavna-tmava);
+            color: var(--text-svetly);
+        }
+
+        .filter-btn.aktivne {
+            background-color: var(--primarna-zelena);
+            border-color: var(--primarna-zelena);
+            color: #ffffff;
+        }
+
+        .karty-container {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            max-width: 1100px;
+            margin: 0 auto;
+            flex-wrap: wrap;
+        }
+
+        .karta {
+            background-color: var(--pozadie-biele);
+            border-radius: 8px;
+            width: 310px;
+            box-shadow: 0 4px 8px var(--tien-karta);
+            text-align: left;
+            transition: transform 0.15s ease-out, box-shadow 0.15s ease-out, background-color 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            cursor: pointer;
+        }
+
+        .karta.animuj:not(.hotovo) {
+            transition: opacity 0.6s ease-out, transform 0.6s ease-out, box-shadow 0.15s ease-out, background-color 0.3s ease;
+        }
+
+        .karta.skryta {
+            display: none;
+        }
+
+        .karta:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px var(--tien-karta);
+        }
+
+        .karta-obrazok {
+            position: relative;
+            height: 190px;
+            width: 100%;
+        }
+
+        .karta-obrazok img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .narocnost {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.78rem;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+        }
+
+        .narocna {
+            background-color: #fdecea;
+            color: #c0392b;
+        }
+
+        .stredna {
+            background-color: #fef5e7;
+            color: #d35400;
+        }
+
+        .lahka {
+            background-color: #eafaf1;
+            color: #219653;
+        }
+
+        .karta-obsah {
+            padding: 22px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            flex-grow: 1;
+        }
+
+        .karta h3 {
+            color: var(--primarna-zelena);
+            margin-bottom: 10px;
+            font-size: 1.3rem;
+            font-weight: 600;
+        }
+
+        .karta p {
+            color: var(--text-stredny);
+            font-size: 0.95rem;
+            margin-bottom: 20px;
+        }
+
+        .parametre {
+            border-top: 1px solid var(--oddelovac-karty);
+            padding-top: 15px;
+            font-size: 0.85rem;
+            color: var(--text-tmavy);
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .parametre span strong {
+            color: var(--text-tmavy);
+            font-weight: 600;
+        }
+
+        /* MODÁLNE OKNO S DETAILOM TRASY */
+        .trasa-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background-color: rgba(0, 0, 0, 0.72);
+            z-index: 2100;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow-y: auto;
+        }
+
+        .trasa-modal.otvoreny {
+            display: flex;
+        }
+
+        .trasa-modal-okno {
+            background-color: var(--pozadie-biele);
+            color: var(--text-tmavy);
+            width: 100%;
+            max-width: 580px;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.4);
+            position: relative;
+            animation: modalZobrazenie 0.22s ease-out;
+        }
+
+        @keyframes modalZobrazenie {
+            from {
+                opacity: 0;
+                transform: translateY(14px) scale(0.98);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .trasa-modal-hlavicka {
+            position: relative;
+            height: 220px;
+            width: 100%;
+        }
+
+        .trasa-modal-hlavicka img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .trasa-modal-zavriet {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background-color: rgba(0, 0, 0, 0.65);
+            color: #ffffff;
+            border: none;
+            font-size: 1.5rem;
+            line-height: 1;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.2s ease, transform 0.2s ease;
+        }
+
+        .trasa-modal-zavriet:hover {
+            background-color: rgba(0, 0, 0, 0.88);
+            transform: scale(1.06);
+        }
+
+        .trasa-modal-telo {
+            padding: 24px 28px 28px;
+        }
+
+        .trasa-modal-telo h3 {
+            color: var(--primarna-zelena);
+            font-size: 1.55rem;
+            margin-bottom: 10px;
+        }
+
+        .trasa-modal-popis {
+            color: var(--text-stredny);
+            font-size: 0.98rem;
+            margin-bottom: 20px;
+        }
+
+        .trasa-detail-zoznam {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+            border-top: 1px solid var(--oddelovac-karty);
+            padding-top: 18px;
+        }
+
+        .trasa-detail-riadok {
+            background-color: var(--pozadie-svetle);
+            padding: 12px 16px;
+            border-radius: 7px;
+            border-left: 4px solid var(--akcent);
+            font-size: 0.93rem;
+        }
+
+        .trasa-detail-riadok strong {
+            color: var(--text-tmavy);
+        }
+
+        /* 4. SEKCIA FOTOGALÉRIA (CSS Grid: 3 stĺpce na PC, 2 na mobile) */
+        .galeria-section {
+            padding: 60px 40px;
+            background-color: var(--pozadie-biele);
+            text-align: center;
+            transition: background-color 0.3s ease;
+        }
+
+        .galeria-section h2 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 40px;
+            color: var(--text-tmavy);
+        }
+
+        .galeria-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        .foto-polozka {
+            height: 220px;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 8px var(--tien-karta);
+            cursor: pointer;
+        }
+
+        .foto-polozka img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+            display: block;
+        }
+
+        .foto-polozka img:hover {
+            transform: scale(1.05);
+        }
+
+        /* LIGHTBOX (Zväčšenie fotky na celú obrazovku) */
+        .lightbox {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background-color: rgba(0, 0, 0, 0.88);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            cursor: zoom-out;
+        }
+
+        .lightbox.otvoreny {
+            display: flex;
+        }
+
+        .lightbox img {
+            max-width: 92%;
+            max-height: 88vh;
+            border-radius: 8px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            object-fit: contain;
+        }
+
+        .lightbox-zavriet {
+            position: absolute;
+            top: 20px;
+            right: 30px;
+            background: none;
+            border: none;
+            color: white;
+            font-size: 2.4rem;
+            cursor: pointer;
+            line-height: 1;
+        }
+
+        /* 5. SEKCIA O MNE */
+        .o-mne-section {
+            padding: 60px 40px;
+            background-color: var(--pozadie-svetle);
+            text-align: center;
+            transition: background-color 0.3s ease;
+        }
+
+        .o-mne-section h2 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 25px;
+            color: var(--text-tmavy);
+        }
+
+        .o-mne-obsah {
+            max-width: 750px;
+            margin: 0 auto;
+            color: var(--text-stredny);
+            font-size: 1.05rem;
+        }
+
+        .o-mne-obsah p {
+            margin-bottom: 15px;
+        }
+
+        /* 5.5 SEKCIA VÝBAVA (3 kartičky s ikonkami) */
+        .vybava-section {
+            padding: 60px 40px;
+            background-color: var(--pozadie-biele);
+            text-align: center;
+            transition: background-color 0.3s ease;
+        }
+
+        .vybava-section h2 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            color: var(--text-tmavy);
+        }
+
+        .vybava-podnadpis {
+            color: var(--text-stredny);
+            margin-bottom: 40px;
+            font-size: 1rem;
+        }
+
+        .vybava-container {
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            max-width: 1100px;
+            margin: 0 auto;
+            flex-wrap: wrap;
+        }
+
+        .vybava-karta {
+            background-color: var(--pozadie-svetle);
+            border-radius: 8px;
+            width: 310px;
+            padding: 30px 25px;
+            box-shadow: 0 4px 8px var(--tien-karta);
+            text-align: center;
+            transition: transform 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease;
+            border-bottom: 4px solid var(--primarna-zelena);
+        }
+
+        .vybava-karta:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px var(--tien-karta);
+        }
+
+        .vybava-ikona {
+            width: 64px;
+            height: 64px;
+            margin: 0 auto 20px;
+            background-color: rgba(39, 174, 96, 0.14);
+            color: var(--primarna-zelena);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .vybava-ikona svg {
+            width: 32px;
+            height: 32px;
+        }
+
+        .vybava-karta h3 {
+            color: var(--text-tmavy);
+            font-size: 1.3rem;
+            margin-bottom: 12px;
+        }
+
+        .vybava-karta p {
+            color: var(--text-stredny);
+            font-size: 0.95rem;
+        }
+
+        /* 5.8 SEKCIA ROČNÉ OBDOBIA */
+        .obdobia-section {
+            padding: 60px 40px;
+            background-color: var(--pozadie-svetle);
+            text-align: center;
+            transition: background-color 0.3s ease;
+        }
+
+        .obdobia-section h2 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            color: var(--text-tmavy);
+        }
+
+        .obdobia-podnadpis {
+            color: var(--text-stredny);
+            margin-bottom: 40px;
+            font-size: 1rem;
+        }
+
+        .obdobia-container {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .obdobie-karta {
+            background-color: var(--pozadie-biele);
+            border-radius: 8px;
+            padding: 24px 20px;
+            box-shadow: 0 4px 8px var(--tien-karta);
+            text-align: left;
+            border-top: 4px solid var(--akcent);
+            transition: transform 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease;
+        }
+
+        .obdobie-karta:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px var(--tien-karta);
+        }
+
+        .obdobie-karta h3 {
+            color: var(--text-tmavy);
+            font-size: 1.25rem;
+            margin-bottom: 10px;
+        }
+
+        .obdobie-karta p {
+            color: var(--text-stredny);
+            font-size: 0.93rem;
+        }
+
+        /* 6. SEKCIA TIPY PRE TURISTOV (INTERAKTÍVNY CHECKLIST) */
+        .tipy-section {
+            padding: 60px 40px;
+            background-color: var(--pozadie-biele);
+            text-align: center;
+            transition: background-color 0.3s ease;
+        }
+
+        .tipy-section h2 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            color: var(--text-tmavy);
+        }
+
+        .tipy-podnadpis {
+            color: var(--text-stredny);
+            margin-bottom: 25px;
+            font-size: 1rem;
+        }
+
+        .checklist-panel {
+            max-width: 750px;
+            margin: 0 auto 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .checklist-stav {
+            font-size: 0.92rem;
+            font-weight: 600;
+            color: var(--primarna-zelena);
+        }
+
+        .reset-checklist-btn {
+            background-color: transparent;
+            color: var(--text-tmavy);
+            border: 1px solid var(--okraj-vstupu);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.84rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .reset-checklist-btn:hover {
+            border-color: var(--primarna-zelena);
+            color: var(--primarna-zelena);
+        }
+
+        .tipy-zoznam {
+            list-style: none;
+            max-width: 750px;
+            margin: 0 auto;
+            text-align: left;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .tipy-zoznam li {
+            background-color: var(--pozadie-svetle);
+            border-radius: 6px;
+            border-left: 4px solid var(--primarna-zelena);
+            color: var(--text-tmavy);
+            font-size: 0.95rem;
+            box-shadow: 0 2px 5px var(--tien-karta);
+            transition: background-color 0.25s ease, opacity 0.25s ease;
+        }
+
+        .checklist-polozka {
+            display: flex;
+            align-items: flex-start;
+            gap: 14px;
+            padding: 15px 20px;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .checklist-polozka input[type="checkbox"] {
+            appearance: none;
+            -webkit-appearance: none;
+            width: 22px;
+            height: 22px;
+            min-width: 22px;
+            margin-top: 1px;
+            border: 2px solid var(--primarna-zelena);
+            border-radius: 5px;
+            background-color: var(--pozadie-biele);
+            cursor: pointer;
+            display: grid;
+            place-content: center;
+            transition: background-color 0.2s ease, border-color 0.2s ease;
+        }
+
+        .checklist-polozka input[type="checkbox"]:checked {
+            background-color: var(--primarna-zelena);
+            border-color: var(--primarna-zelena);
+        }
+
+        .checklist-polozka input[type="checkbox"]:checked::before {
+            content: "✓";
+            color: #ffffff;
+            font-size: 0.9rem;
+            font-weight: 700;
+            line-height: 1;
+        }
+
+        .checklist-text {
+            flex: 1;
+            transition: opacity 0.25s ease;
+        }
+
+        .tipy-zoznam li.odskrtnute {
+            opacity: 0.7;
+        }
+
+        .tipy-zoznam li.odskrtnute .checklist-text {
+            text-decoration: line-through;
+            color: var(--text-stredny);
+        }
+
+        .tipy-zoznam li strong {
+            color: var(--text-tmavy);
+            font-weight: 600;
+        }
+
+        /* 7. SEKCIA KONTAKT */
+        .kontakt-section {
+            padding: 60px 40px;
+            background-color: var(--pozadie-svetle);
+            text-align: center;
+            transition: background-color 0.3s ease;
+        }
+
+        .kontakt-section h2 {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            color: var(--text-tmavy);
+        }
+
+        .kontakt-podnadpis {
+            color: var(--text-stredny);
+            margin-bottom: 25px;
+            font-size: 1rem;
+        }
+
+        .socialne-kontakty {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 35px;
+            flex-wrap: wrap;
+        }
+
+        .kontakt-odkaz {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background-color: var(--pozadie-biele);
+            color: var(--text-tmavy);
+            text-decoration: none;
+            padding: 10px 18px;
+            border-radius: 25px;
+            font-size: 0.92rem;
+            font-weight: 600;
+            box-shadow: 0 3px 8px var(--tien-karta);
+            border: 1px solid var(--okraj-jemny);
+            transition: all 0.25s ease;
+        }
+
+        .kontakt-odkaz:hover {
+            background-color: var(--primarna-zelena);
+            color: #ffffff;
+            border-color: var(--primarna-zelena);
+            transform: translateY(-2px);
+        }
+
+        .kontakt-odkaz svg {
+            width: 18px;
+            height: 18px;
+            flex-shrink: 0;
+        }
+
+        .kontakt-formular {
+            max-width: 500px;
+            margin: 0 auto 40px;
+            background-color: var(--pozadie-biele);
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px var(--tien-karta);
+            text-align: left;
+            transition: background-color 0.3s ease;
+        }
+
+        .form-skupina {
+            margin-bottom: 20px;
+        }
+
+        .form-skupina label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+            color: var(--text-tmavy);
+            font-size: 0.9rem;
+        }
+
+        .form-skupina input,
+        .form-skupina textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--okraj-vstupu);
+            border-radius: 5px;
+            font-family: inherit;
+            font-size: 0.95rem;
+            background-color: var(--pozadie-svetle);
+            color: var(--text-tmavy);
+        }
+
+        .form-skupina input:focus,
+        .form-skupina textarea:focus {
+            outline: none;
+            border-color: var(--primarna-zelena);
+        }
+
+        .kontakt-formular .btn {
+            width: 100%;
+        }
+
+        .mapa-blok {
+            max-width: 900px;
+            margin: 0 auto;
+            text-align: left;
+        }
+
+        .mapa-blok h3 {
+            color: var(--text-tmavy);
+            font-size: 1.25rem;
+            margin-bottom: 12px;
+            text-align: center;
+        }
+
+        .mapa-ram {
+            width: 100%;
+            height: 360px;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px var(--tien-karta);
+            border: 2px solid var(--pozadie-biele);
+        }
+
+        .mapa-ram iframe {
+            width: 100%;
+            height: 100%;
+            border: 0;
+            display: block;
+        }
+
+        body.tmavy-rezim .mapa-ram iframe {
+            filter: invert(92%) hue-rotate(180deg) contrast(90%);
+        }
+
+        /* 8. PÄTIČKA (FOOTER) - 3 stĺpce na počítači, pod sebou na mobile */
+        footer {
+            background-color: var(--hlavna-tmavsia);
+            color: var(--text-svetly);
+            padding: 45px 40px 25px;
+            transition: background-color 0.3s ease;
+        }
+
+        .footer-stlpce {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 35px;
+            max-width: 1100px;
+            margin: 0 auto 30px;
+            text-align: left;
+        }
+
+        .footer-stlpec h3 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 14px;
+            color: var(--akcent);
+        }
+
+        .footer-stlpec p {
+            font-size: 0.92rem;
+            color: rgba(255, 255, 255, 0.85);
+        }
+
+        .footer-odkazy,
+        .footer-siete {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .footer-odkazy a,
+        .footer-siete a {
+            color: rgba(255, 255, 255, 0.85);
+            text-decoration: none;
+            font-size: 0.92rem;
+            transition: color 0.25s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .footer-odkazy a:hover,
+        .footer-siete a:hover {
+            color: var(--akcent);
+        }
+
+        .footer-siete svg {
+            width: 16px;
+            height: 16px;
+            flex-shrink: 0;
+        }
+
+        .footer-spodok {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.12);
+            text-align: center;
+            font-size: 0.88rem;
+            color: rgba(255, 255, 255, 0.75);
+        }
+
+        /* 8.5 TLAČIDLO NA VRÁTENIE HORE (PRAVÝ DOLNÝ ROH) */
+        .spat-hore {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            width: 46px;
+            height: 46px;
+            border-radius: 50%;
+            background-color: var(--primarna-zelena);
+            color: #ffffff;
+            border: none;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(15px);
+            transition: opacity 0.3s ease, transform 0.3s ease, visibility 0.3s ease, background-color 0.25s ease;
+            z-index: 1500;
+        }
+
+        .spat-hore.viditelne {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .spat-hore:hover {
+            background-color: var(--primarna-zelena-hover);
+            transform: translateY(-3px);
+        }
+
+        .spat-hore svg {
+            width: 22px;
+            height: 22px;
+        }
+
+        /* 9. ANIMÁCIA OBJAVOVANIA PRI SCROLLOVANÍ */
+        .animuj {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+        }
+
+        .animuj.viditelne {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .animuj.hotovo {
+            transition-delay: 0s;
+        }
+
+        @media (min-width: 769px) {
+            .animuj:not(.hotovo).oneskorenie-1 { transition-delay: 0.15s; }
+            .animuj:not(.hotovo).oneskorenie-2 { transition-delay: 0.3s; }
+            .animuj:not(.hotovo).oneskorenie-3 { transition-delay: 0.45s; }
+        }
+
+        /* Menší desktop: skryje dlhší popis autora, aby ostalo viac miesta */
+        @media (max-width: 1250px) {
+            header {
+                padding: 12px 24px;
+            }
+
+            .autor-info {
+                display: none;
+            }
+        }
+
+        /* TABLETY A MENŠIE OBRAZOVKY (1000 px a menej): hamburger menu */
+        @media (max-width: 1000px) {
+            .menu-tlacidlo {
+                display: block;
+            }
+
+            nav {
+                display: none;
+                flex-direction: column;
+                position: absolute;
+                top: 100%;
+                left: 0;
+                width: 100%;
+                background-color: var(--hlavna-tmava);
+                padding: 15px 20px;
+                gap: 12px;
+                text-align: center;
+                box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+                border-top: 1px solid rgba(255, 255, 255, 0.1);
+            }
+
+            nav.otvorene {
+                display: flex;
+            }
+
+            nav a {
+                padding: 8px 0;
+                font-size: 1rem;
+            }
+        }
+
+        @media (max-width: 992px) {
+            .obdobia-container {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        /* 10. RESPONZIVITA PRE MOBILNÉ TELEFÓNY */
+        @media (max-width: 768px) {
+            html {
+                scroll-padding-top: 115px;
+            }
+
+            header {
+                padding: 12px 18px;
+                flex-wrap: wrap;
+                gap: 10px;
+            }
+
+            .hlavicka-lava {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 6px;
+                width: 100%;
+            }
+
+            .autor-info {
+                display: block;
+                border-left: none;
+                border-top: 1px solid rgba(255, 255, 255, 0.14);
+                padding-left: 0;
+                padding-top: 6px;
+                max-width: 100%;
+            }
+
+            .autor-meno {
+                font-size: 0.88rem;
+            }
+
+            .autor-popis {
+                font-size: 0.76rem;
+            }
+
+            .hlavicka-prava {
+                width: 100%;
+                justify-content: space-between;
+                gap: 10px;
+            }
+
+            .tema-tlacidlo {
+                padding: 6px 11px;
+                font-size: 0.8rem;
+            }
+
+            .hero {
+                height: 60vh;
+            }
+
+            .hero h1 {
+                font-size: 1.9rem;
+            }
+
+            .hero p {
+                font-size: 1rem;
+            }
+
+            .statistiky-section {
+                padding: 30px 20px;
+            }
+
+            .stat-polozka {
+                width: 45%;
+                min-width: 130px;
+            }
+
+            .stat-cislo {
+                font-size: 1.6rem;
+            }
+
+            .trasy-section,
+            .galeria-section,
+            .o-mne-section,
+            .vybava-section,
+            .obdobia-section,
+            .tipy-section,
+            .kontakt-section {
+                padding: 40px 20px;
+            }
+
+            .trasy-section h2,
+            .galeria-section h2,
+            .o-mne-section h2,
+            .vybava-section h2,
+            .obdobia-section h2,
+            .tipy-section h2,
+            .kontakt-section h2 {
+                font-size: 1.6rem;
+            }
+
+            .filter-btn {
+                padding: 7px 14px;
+                font-size: 0.85rem;
+            }
+
+            .karta,
+            .vybava-karta {
+                width: 100%;
+                max-width: 400px;
+            }
+
+            .trasa-modal-hlavicka {
+                height: 180px;
+            }
+
+            .trasa-modal-telo {
+                padding: 20px;
+            }
+
+            .galeria-container {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 12px;
+            }
+
+            .foto-polozka {
+                height: 150px;
+            }
+
+            .obdobia-container {
+                grid-template-columns: 1fr;
+            }
+
+            .kontakt-formular {
+                padding: 20px;
+            }
+
+            .mapa-ram {
+                height: 280px;
+            }
+
+            footer {
+                padding: 35px 20px 20px;
+            }
+
+            .footer-stlpce {
+                grid-template-columns: 1fr;
+                gap: 25px;
+                text-align: center;
+            }
+
+            .footer-odkazy,
+            .footer-siete {
+                align-items: center;
+            }
+
+            .spat-hore {
+                bottom: 18px;
+                right: 18px;
+                width: 42px;
+                height: 42px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Hlavička webu -->
+    <header>
+        <div class="hlavicka-lava">
+            <div class="logo">Horský Sprievodca</div>
+            <div class="autor-info">
+                <div class="autor-meno">Denys Ishchuk</div>
+                <p class="autor-popis">Volám sa Denys a študujem dopravnú logistiku na Fakulte BERG na TUKE. Táto stránka je môj študijný projekt.</p>
+            </div>
+        </div>
+
+        <div class="hlavicka-prava">
+            <nav id="hlavneMenu">
+                <a href="#domov">Domov</a>
+                <a href="#trasy">Trasy</a>
+                <a href="#galeria">Galéria</a>
+                <a href="#o-mne">O mne</a>
+                <a href="#vybava">Výbava</a>
+                <a href="#obdobia">Ročné obdobia</a>
+                <a href="#tipy">Tipy</a>
+                <a href="#kontakt">Kontakt</a>
+            </nav>
+
+            <!-- Prepínač svetlého a tmavého režimu -->
+            <button class="tema-tlacidlo" id="temaBtn" type="button" aria-label="Prepnúť tmavý alebo svetlý režim">
+                <svg id="temaIkona" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+                </svg>
+                <span id="temaText">Tmavý</span>
+            </button>
+
+            <button class="menu-tlacidlo" id="menuBtn" type="button" aria-label="Otvoriť menu">&#9776;</button>
+        </div>
+    </header>
+
+    <!-- Úvodná sekcia -->
+    <section class="hero" id="domov">
+        <div class="hero-content animuj">
+            <h1>Objavujte krásy hôr</h1>
+            <p>Váš osobný sprievodca po zaujímavých turistických trasách.</p>
+            <a href="#trasy" class="btn">Preskúmať trasy</a>
+        </div>
+    </section>
+
+    <!-- Pás so štatistikami (čísla sa rozbehnú od 0 po zobrazení) -->
+    <section class="statistiky-section" id="statistiky">
+        <div class="statistiky-container">
+            <div class="stat-polozka animuj">
+                <div class="stat-cislo" data-ciel="6">0</div>
+                <div class="stat-popis">Zmapovaných trás</div>
+            </div>
+            <div class="stat-polozka animuj oneskorenie-1">
+                <div class="stat-cislo" data-ciel="2495" data-pripona=" m">0 m</div>
+                <div class="stat-popis">Najvyšší vrchol (Kriváň)</div>
+            </div>
+            <div class="stat-polozka animuj oneskorenie-2">
+                <div class="stat-cislo" data-ciel="18.2" data-desatinne="1" data-pripona=" km">0,0 km</div>
+                <div class="stat-popis">Najdlhšia túra</div>
+            </div>
+            <div class="stat-polozka animuj oneskorenie-3">
+                <div class="stat-cislo" data-ciel="82.4" data-desatinne="1" data-pripona=" km">0,0 km</div>
+                <div class="stat-popis">Celková dĺžka trás</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sekcia Trasy -->
+    <section class="trasy-section" id="trasy">
+        <h2 class="animuj">Obľúbené turistické trasy</h2>
+
+        <!-- Vyhľadávacie pole podľa názvu pohoria -->
+        <div class="vyhladavanie-obal animuj">
+            <input
+                type="search"
+                id="vyhladavanieTras"
+                class="vyhladavanie-input"
+                placeholder="Zadaj názov pohoria (napr. Tatry, Fatra, Raj...)"
+                aria-label="Vyhľadať trasu podľa názvu pohoria"
+            >
+        </div>
+
+        <!-- Filtrovacie tlačidlá -->
+        <div class="filter-tlacidla animuj">
+            <button class="filter-btn aktivne" data-filter="vsetky">Všetky</button>
+            <button class="filter-btn" data-filter="lahka">Ľahké</button>
+            <button class="filter-btn" data-filter="stredna">Stredné</button>
+            <button class="filter-btn" data-filter="narocna">Náročné</button>
+        </div>
+        
+        <div class="karty-container">
+            <!-- Karta 1 -->
+            <div
+                class="karta animuj"
+                data-narocnost="narocna"
+                data-prevysenie="1 120 m"
+                data-start="Štrbské Pleso (1 355 m n. m.)"
+                data-kedy-ist="Jún až október – stabilnejšie počasie a bez snehových polí na chodníku"
+                data-detail-popis="Výstup popri Popradskom plese a cez hrebeň alebo sedlo s výhľadmi na tatranské štíty. Vyžaduje dobrú kondíciu, pevnú obuv a skorý štart kvôli možnému popoludňajšiemu zhoršeniu počasia."
+            >
+                <div class="karta-obrazok">
+                    <img src="https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=600&q=80" alt="Vysoké Tatry">
+                    <span class="narocnost narocna">Náročná</span>
+                </div>
+                <div class="karta-obsah">
+                    <div>
+                        <h3>Vysoké Tatry</h3>
+                        <p>Najmenšie veľhory sveta ponúkajú skalnaté štíty, ľadovcové plesá a náročné vysokohorské výstupy s nezabudnuteľnými výhľadmi.</p>
+                    </div>
+                    <div class="parametre">
+                        <span><strong>Dĺžka trasy:</strong> 16,5 km</span>
+                        <span><strong>Odhadovaný čas:</strong> 6 hod. 30 min.</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Karta 2 -->
+            <div
+                class="karta animuj oneskorenie-1"
+                data-narocnost="stredna"
+                data-prevysenie="960 m"
+                data-start="Štefanová (625 m n. m.)"
+                data-kedy-ist="Máj až november – na jeseň sú hrebene mimoriadne fotogenické a prehľadné"
+                data-detail-popis="Okruh cez tiesňavy Jánošíkových dier so stúpaním na hlavný hrebeň Malej Fatry. V úsekoch s rebríkmi a stúpačkami buď opatrný najmä po daždi, keď je skala a drevo klzké."
+            >
+                <div class="karta-obrazok">
+                    <img src="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?auto=format&fit=crop&w=600&q=80" alt="Malá Fatra">
+                    <span class="narocnost stredna">Stredne náročná</span>
+                </div>
+                <div class="karta-obsah">
+                    <div>
+                        <h3>Malá Fatra</h3>
+                        <p>Malebné pohorie známe svojimi trávnatými hrebeňmi, tiesňavami ako Jánošíkove diery a ikonickým skalnatým vrchom Veľký Rozsutec.</p>
+                    </div>
+                    <div class="parametre">
+                        <span><strong>Dĺžka trasy:</strong> 13,0 km</span>
+                        <span><strong>Odhadovaný čas:</strong> 5 hod. 00 min.</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Karta 3 -->
+            <div
+                class="karta animuj oneskorenie-2"
+                data-narocnost="lahka"
+                data-prevysenie="540 m"
+                data-start="Podlesok / Čingov (cca 540 m n. m.)"
+                data-kedy-ist="Jún až september – príjemná teplota v tieňom lesných roklín"
+                data-detail-popis="Trasa vedie lesnými chodníkmi, popri potokoch, vodopádoch a technických pomôckach v roklinách. Ideálna voľba pre turistov, ktorí chcú zažiť krasovú prírodu a rebríky bez extrémneho prevýšenia."
+            >
+                <div class="karta-obrazok">
+                    <img src="https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=600&q=80" alt="Slovenský raj">
+                    <span class="narocnost lahka">Ľahká až stredná</span>
+                </div>
+                <div class="karta-obsah">
+                    <div>
+                        <h3>Slovenský raj</h3>
+                        <p>Jedinečný krasový raj plný roklín, vodopádov, rebríkov a stúpačiek, ktorý ponúka dobrodružnú turistiku v hlbokých lesoch.</p>
+                    </div>
+                    <div class="parametre">
+                        <span><strong>Dĺžka trasy:</strong> 11,2 km</span>
+                        <span><strong>Odhadovaný čas:</strong> 4 hod. 15 min.</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Karta 4 -->
+            <div
+                class="karta animuj"
+                data-narocnost="narocna"
+                data-prevysenie="1 190 m"
+                data-start="Demänovská dolina / Jasná (cca 1 080 m n. m.)"
+                data-kedy-ist="Júl až september – najdlhšie dni a najmenej snehu na hrebeni"
+                data-detail-popis="Dlhá hrebeňová túra vo otvorenom horskom prostredí s veľkým prevýšením a minimom prirodzeného tieňa. Priprav si dostatok vody, ochranu pred slnkom aj vetrom a sleduj predpoveď počasia."
+            >
+                <div class="karta-obrazok">
+                    <img src="https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=600&q=80" alt="Nízke Tatry">
+                    <span class="narocnost narocna">Náročná</span>
+                </div>
+                <div class="karta-obsah">
+                    <div>
+                        <h3>Nízke Tatry</h3>
+                        <p>Rozľahlý hôľny hrebeň s panoramatickými výhľadmi z Chopku a Ďumbiera, ideálny na celodennú hrebeňovku nad hranicou lesa.</p>
+                    </div>
+                    <div class="parametre">
+                        <span><strong>Dĺžka trasy:</strong> 18,2 km</span>
+                        <span><strong>Odhadovaný čas:</strong> 6 hod. 45 min.</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Karta 5 -->
+            <div
+                class="karta animuj oneskorenie-1"
+                data-narocnost="stredna"
+                data-prevysenie="840 m"
+                data-start="Turecká alebo Donovaly (cca 750–960 m n. m.)"
+                data-kedy-ist="Máj až október – pokojná atmosféra a pekné výhľady na okolité pohoria"
+                data-detail-popis="Plynulé stúpanie na trávnaté hrebene Veľkej Fatry s pokojnejším tempom a menšími davmi než v najznámejších strediskách. Skvelá trasa na vytrvalostnú turistiku v prírodnom prostredí."
+            >
+                <div class="karta-obrazok">
+                    <img src="https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=600&q=80" alt="Veľká Fatra">
+                    <span class="narocnost stredna">Stredne náročná</span>
+                </div>
+                <div class="karta-obsah">
+                    <div>
+                        <h3>Veľká Fatra</h3>
+                        <p>Pokojné a tiché pohorie s oblými trávnatými chrbtami Krížnej a Ostredku, hlbokými dolinami a zachovalými pralesmi.</p>
+                    </div>
+                    <div class="parametre">
+                        <span><strong>Dĺžka trasy:</strong> 15,0 km</span>
+                        <span><strong>Odhadovaný čas:</strong> 5 hod. 30 min.</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Karta 6 -->
+            <div
+                class="karta animuj oneskorenie-2"
+                data-narocnost="lahka"
+                data-prevysenie="420 m"
+                data-start="Červený Kláštor (455 m n. m.)"
+                data-kedy-ist="Apríl až október – nenáročná trasa vhodná aj na kratší výlet"
+                data-detail-popis="Príjemná a prehľadná trasa popri rieke Dunajec a vápencových skalách. Je vhodná pre začiatočníkov aj na pokojnejší deň v prírode s možnosťou spojiť výlet s prechádzkou po okolí."
+            >
+                <div class="karta-obrazok">
+                    <img src="https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=600&q=80" alt="Pieniny">
+                    <span class="narocnost lahka">Ľahká</span>
+                </div>
+                <div class="karta-obsah">
+                    <div>
+                        <h3>Pieniny</h3>
+                        <p>Malebné vápencové bralá nad prielomom rieky Dunajec s výstupom na Tri koruny a nenáročnou prechádzkou po pohraničnom chodníku.</p>
+                    </div>
+                    <div class="parametre">
+                        <span><strong>Dĺžka trasy:</strong> 8,5 km</span>
+                        <span><strong>Odhadovaný čas:</strong> 3 hod. 00 min.</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <p class="ziadne-trasy" id="ziadneTrasy">Zadanému názvu pohoria alebo filtru nezodpovedá žiadna trasa.</p>
+    </section>
+
+    <!-- Modálne okno s detailom trasy -->
+    <div class="trasa-modal" id="trasaModal" role="dialog" aria-modal="true" aria-labelledby="trasaModalNazov">
+        <div class="trasa-modal-okno" id="trasaModalOkno">
+            <div class="trasa-modal-hlavicka">
+                <img id="trasaModalImg" src="" alt="">
+                <button type="button" class="trasa-modal-zavriet" id="trasaModalZavriet" aria-label="Zavrieť detail trasy">&times;</button>
+            </div>
+            <div class="trasa-modal-telo">
+                <h3 id="trasaModalNazov"></h3>
+                <p class="trasa-modal-popis" id="trasaModalPopis"></p>
+                <div class="trasa-detail-zoznam">
+                    <div class="trasa-detail-riadok">
+                        <strong>Prevýšenie:</strong> <span id="trasaModalPrevysenie"></span>
+                    </div>
+                    <div class="trasa-detail-riadok">
+                        <strong>Kde začína trasa:</strong> <span id="trasaModalStart"></span>
+                    </div>
+                    <div class="trasa-detail-riadok">
+                        <strong>Kedy je najlepšie ísť:</strong> <span id="trasaModalKedyIst"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sekcia Fotogaléria (6 fotiek) -->
+    <section class="galeria-section" id="galeria">
+        <h2 class="animuj">Fotogaléria z túr</h2>
+        
+        <div class="galeria-container">
+            <div class="foto-polozka animuj">
+                <img src="https://images.unsplash.com/photo-1454496522488-7a8e488e8606?auto=format&fit=crop&w=1200&q=80" alt="Horské štíty">
+            </div>
+            <div class="foto-polozka animuj oneskorenie-1">
+                <img src="https://images.unsplash.com/photo-1470071459604-3b5ec3a7fe05?auto=format&fit=crop&w=1200&q=80" alt="Horský hrebeň v hmle">
+            </div>
+            <div class="foto-polozka animuj oneskorenie-2">
+                <img src="https://images.unsplash.com/photo-1464278533981-50106e6176b1?auto=format&fit=crop&w=1200&q=80" alt="Horské údolie a lesy">
+            </div>
+            <div class="foto-polozka animuj">
+                <img src="https://images.unsplash.com/photo-1486870591958-9b9d0d1dda99?auto=format&fit=crop&w=1200&q=80" alt="Skalnaté vrcholy pri východe slnka">
+            </div>
+            <div class="foto-polozka animuj oneskorenie-1">
+                <img src="https://images.unsplash.com/photo-1434394354979-a235cd36269d?auto=format&fit=crop&w=1200&q=80" alt="Horské pleso obklopené horami">
+            </div>
+            <div class="foto-polozka animuj oneskorenie-2">
+                <img src="https://images.unsplash.com/photo-1483728642387-6c3bdd6c93e5?auto=format&fit=crop&w=1200&q=80" alt="Zasnežené horské štíty">
+            </div>
+        </div>
+    </section>
+
+    <!-- Okno na zväčšenie fotky na celú obrazovku (Lightbox) -->
+    <div class="lightbox" id="lightbox">
+        <button class="lightbox-zavriet" id="lightboxZavriet" aria-label="Zavrieť fotku">&times;</button>
+        <img id="lightboxImg" src="" alt="Zväčšená fotografia">
+    </div>
+
+    <!-- Sekcia O mne -->
+    <section class="o-mne-section" id="o-mne">
+        <h2 class="animuj">O mne a prečo chodím do hôr</h2>
+        <div class="o-mne-obsah animuj">
+            <p>Hory sú pre mňa miestom, kde človek dokáže úplne vypnúť od každodenného zhonu, hluku mesta a neustáleho pozerania do obrazoviek. Každý výstup na hrebeň alebo k horskému plesu prináša pocit slobody a čistej hlavy.</p>
+            <p>Baví ma plánovať nové trasy, skúšať svoju fyzickú kondíciu v náročnejšom teréne a objavovať menej známe zákutia prírody. Tento web som vytvoril ako osobný denník a inšpiráciu pre každého, kto rád vyrazí s batohom na chrbte za ďalším dobrodružstvom.</p>
+        </div>
+    </section>
+
+    <!-- Sekcia Výbava (3 kartičky s ikonkami) -->
+    <section class="vybava-section" id="vybava">
+        <h2 class="animuj">Moja základná výbava</h2>
+        <p class="vybava-podnadpis animuj">Tri piliere pohodlia a bezpečnosti, na ktoré sa spolieham na každej túre:</p>
+
+        <div class="vybava-container">
+            <div class="vybava-karta animuj">
+                <div class="vybava-ikona">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 17h16v2a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-2Z"/>
+                        <path d="M5 17V9l4-2 3 3h4a4 4 0 0 1 4 4v3"/>
+                        <path d="M9 10v3M12 10v3"/>
+                    </svg>
+                </div>
+                <h3>Obuv</h3>
+                <p>Ľahké trailové tenisky s priľnavou podrážkou do suchého terénu a pevné členkové topánky s membránou do skalnatých a mokrých podmienok.</p>
+            </div>
+
+            <div class="vybava-karta animuj oneskorenie-1">
+                <div class="vybava-ikona">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M8 3h8l4 4-2 3-2-1v11H8V9L6 10 4 7l4-4Z"/>
+                        <path d="M12 3v17"/>
+                    </svg>
+                </div>
+                <h3>Oblečenie</h3>
+                <p>Funkčné vrstvenie od priedušného trička cez izolačnú strednú vrstvu až po ľahkú nepremokavú bundu, ktorá ochráni pred horským vetrom a dažďom.</p>
+            </div>
+
+            <div class="vybava-karta animuj oneskorenie-2">
+                <div class="vybava-ikona">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M9 6V4a3 3 0 0 1 6 0v2"/>
+                        <rect x="5" y="6" width="14" height="15" rx="4"/>
+                        <path d="M5 13h14"/>
+                        <path d="M9 17h6"/>
+                    </svg>
+                </div>
+                <h3>Batoh</h3>
+                <p>Kompaktný 20 až 30-litrový batoh s odvetraným chrbtom, bedrovým pásom, integrovanou pláštenkou a priestorom na hydrovak či lekárničku.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sekcia Ročné obdobia -->
+    <section class="obdobia-section" id="obdobia">
+        <h2 class="animuj">Ročné obdobia v horách</h2>
+        <p class="obdobia-podnadpis animuj">Každá sezóna má v horách svoje čaro a vyžaduje trochu iný prístup:</p>
+
+        <div class="obdobia-container">
+            <div class="obdobie-karta animuj">
+                <h3>Jar</h3>
+                <p>Vyrážaj skôr do nižších a stredných polôh, pretože v dolinách a na severných svahoch môže byť ešte topivý sneh a blato.</p>
+            </div>
+
+            <div class="obdobie-karta animuj oneskorenie-1">
+                <h3>Leto</h3>
+                <p>Začínaj túru skoro ráno, aby si sa vyhol letným horúčavám a popoludňajším búrkam na exponovaných hrebeňoch.</p>
+            </div>
+
+            <div class="obdobie-karta animuj oneskorenie-2">
+                <h3>Jeseň</h3>
+                <p>Využi stabilnejšie počasie a čistú viditeľnosť na dlhšie hrebeňovky, no pribaľ si teplejšiu vrstvu na chladné rána.</p>
+            </div>
+
+            <div class="obdobie-karta animuj oneskorenie-3">
+                <h3>Zima</h3>
+                <p>Drž sa značených zimných trás, sleduj lavínovú situáciu a do výbavy zaraď mačky, paličky aj dostatok tekutín v termoske.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sekcia Tipy pre turistov (Interaktívny checklist) -->
+    <section class="tipy-section" id="tipy">
+        <h2 class="animuj">Tipy pre turistov: Čo si zbaliť na túru</h2>
+        <p class="tipy-podnadpis animuj">Základná výbava, na ktorú by si pred odchodom do hôr nemal zabudnúť:</p>
+
+        <div class="checklist-panel animuj">
+            <span class="checklist-stav" id="checklistStav">Zbalené: 0 / 5</span>
+            <button type="button" class="reset-checklist-btn" id="resetChecklistBtn">Zrušiť zaškrtnutie</button>
+        </div>
+        
+        <ul class="tipy-zoznam" id="checklistVybavy">
+            <li class="animuj" data-id="obuv">
+                <label class="checklist-polozka">
+                    <input type="checkbox">
+                    <span class="checklist-text"><strong>Pevná turistická obuv:</strong> Kvalitné topánky s dobrou podrážkou (napr. Vibram) sú základom bezpečného kroku na skalách aj v blate.</span>
+                </label>
+            </li>
+            <li class="animuj" data-id="oblecenie">
+                <label class="checklist-polozka">
+                    <input type="checkbox">
+                    <span class="checklist-text"><strong>Vrstvené oblečenie a nepremokavá bunda:</strong> Počasie na horách sa mení rýchlo. Maj v batohu vždy rezervnú vrstvu a ochranu proti vetru a dažďu.</span>
+                </label>
+            </li>
+            <li class="animuj" data-id="voda-energia">
+                <label class="checklist-polozka">
+                    <input type="checkbox">
+                    <span class="checklist-text"><strong>Dostatok vody a rýchla energia:</strong> Minimálne 1,5 až 2 litre tekutín, orechy, sušené ovocie alebo energetické tyčinky.</span>
+                </label>
+            </li>
+            <li class="animuj" data-id="mapy-mobil">
+                <label class="checklist-polozka">
+                    <input type="checkbox">
+                    <span class="checklist-text"><strong>Offline mapy a nabitý telefón (+ powerbanka):</strong> Signál v dolinách často vypadáva, preto si trasu vopred stiahni do mobilu.</span>
+                </label>
+            </li>
+            <li class="animuj" data-id="celovka-lekarnicka">
+                <label class="checklist-polozka">
+                    <input type="checkbox">
+                    <span class="checklist-text"><strong>Čelovka a základná lekárnička:</strong> Náplasti na pľuzgiere, obväz, izotermická fólia a svetlo pre prípad, že sa návrat z túry nečakane pretiahne.</span>
+                </label>
+            </li>
+        </ul>
+    </section>
+
+    <!-- Sekcia Kontakt -->
+    <section class="kontakt-section" id="kontakt">
+        <h2 class="animuj">Kontakt</h2>
+        <p class="kontakt-podnadpis animuj">Máš tip na dobrú trasu alebo otázku k výbave? Napíš mi správu alebo sa ozvi priamo.</p>
+
+        <!-- E-mail, Instagram a GitHub s ikonkami -->
+        <div class="socialne-kontakty animuj">
+            <a href="mailto:strden636@gmail.com" class="kontakt-odkaz">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="4" width="20" height="16" rx="2"/>
+                    <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+                </svg>
+                <span>E-mail</span>
+            </a>
+
+            <a href="https://www.instagram.com/addamsytt/?hl=uk" target="_blank" rel="noopener noreferrer" class="kontakt-odkaz">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="2" width="20" height="20" rx="5"/>
+                    <circle cx="12" cy="12" r="4"/>
+                    <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/>
+                </svg>
+                <span>Instagram</span>
+            </a>
+
+            <a href="https://github.com/addamsytt" target="_blank" rel="noopener noreferrer" class="kontakt-odkaz">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/>
+                    <path d="M9 18c-4.51 2-5-2-7-2"/>
+                </svg>
+                <span>GitHub</span>
+            </a>
+        </div>
+
+        <form class="kontakt-formular animuj" action="#" method="post">
+            <div class="form-skupina">
+                <label for="meno">Meno</label>
+                <input type="text" id="meno" name="meno" placeholder="Tvoje meno" required>
+            </div>
+
+            <div class="form-skupina">
+                <label for="email">E-mail</label>
+                <input type="email" id="email" name="email" placeholder="tvoj@email.sk" required>
+            </div>
+
+            <div class="form-skupina">
+                <label for="sprava">Správa</label>
+                <textarea id="sprava" name="sprava" rows="5" placeholder="Sem napíš svoju správu..." required></textarea>
+            </div>
+
+            <button type="submit" class="btn">Odoslať</button>
+        </form>
+
+        <!-- Mapa obľúbenej oblasti pod formulárom -->
+        <div class="mapa-blok animuj">
+            <h3>Obľúbená oblasť: Vysoké Tatry</h3>
+            <div class="mapa-ram">
+                <iframe
+                    src="https://www.openstreetmap.org/export/embed.html?bbox=19.95%2C49.12%2C20.28%2C49.23&amp;layer=mapnik&amp;marker=49.165%2C20.134"
+                    title="Mapa oblasti Vysoké Tatry"
+                    loading="lazy">
+                </iframe>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pätička webu (3 stĺpce + copyright) -->
+    <footer>
+        <div class="footer-stlpce">
+            <!-- Stĺpec 1: Krátky popis stránky -->
+            <div class="footer-stlpec">
+                <h3>Horský Sprievodca</h3>
+                <p>Osobný turistický sprievodca s prehľadom trás, tipmi na výbavu, sezónnymi radami a fotografiami z hôr.</p>
+            </div>
+
+            <!-- Stĺpec 2: Odkazy na sekcie -->
+            <div class="footer-stlpec">
+                <h3>Sekcie</h3>
+                <ul class="footer-odkazy">
+                    <li><a href="#domov">Domov</a></li>
+                    <li><a href="#trasy">Trasy</a></li>
+                    <li><a href="#galeria">Galéria</a></li>
+                    <li><a href="#o-mne">O mne</a></li>
+                    <li><a href="#vybava">Výbava</a></li>
+                    <li><a href="#obdobia">Ročné obdobia</a></li>
+                    <li><a href="#tipy">Tipy</a></li>
+                    <li><a href="#kontakt">Kontakt</a></li>
+                </ul>
+            </div>
+
+            <!-- Stĺpec 3: Sociálne siete a kontakt -->
+            <div class="footer-stlpec">
+                <h3>Sociálne siete</h3>
+                <ul class="footer-siete">
+                    <li>
+                        <a href="mailto:strden636@gmail.com">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="2" y="4" width="20" height="16" rx="2"/>
+                                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+                            </svg>
+                            <span>E-mail</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="https://www.instagram.com/addamsytt/?hl=uk" target="_blank" rel="noopener noreferrer">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="2" y="2" width="20" height="20" rx="5"/>
+                                <circle cx="12" cy="12" r="4"/>
+                                <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/>
+                            </svg>
+                            <span>Instagram</span>
+                        </a>
+                    </li>
+                    <li>
+                        <a href="https://github.com/addamsytt" target="_blank" rel="noopener noreferrer">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/>
+                                <path d="M9 18c-4.51 2-5-2-7-2"/>
+                            </svg>
+                            <span>GitHub</span>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="footer-spodok">
+            <p>&copy; 2026 Denys Ishchuk. Všetky práva vyhradené.</p>
+        </div>
+    </footer>
+
+    <!-- Tlačidlo na návrat na vrch stránky -->
+    <button class="spat-hore" id="spatHoreBtn" aria-label="Vrátiť sa na vrch stránky">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m18 15-6-6-6 6"/>
+        </svg>
+    </button>
+
+    <!-- JavaScript pre tému, mobilné menu, filtrovanie trás, detail trasy, lightbox, tlačidlo hore, scroll animácie a checklist -->
+    <script>
+        // 0. Prepínač svetlého a tmavého režimu s ukladaním do localStorage
+        const temaBtn = document.getElementById('temaBtn');
+        const temaText = document.getElementById('temaText');
+        const temaIkona = document.getElementById('temaIkona');
+        const ulozeneTema = localStorage.getItem('tema');
+
+        const ikonaMesiac = '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>';
+        const ikonaSlnko = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>';
+
+        function nastavTemu(jeTmava) {
+            document.body.classList.toggle('tmavy-rezim', jeTmava);
+            temaText.textContent = jeTmava ? 'Svetlý' : 'Tmavý';
+            temaIkona.innerHTML = jeTmava ? ikonaSlnko : ikonaMesiac;
+            localStorage.setItem('tema', jeTmava ? 'tmava' : 'svetla');
+        }
+
+        if (ulozeneTema === 'tmava') {
+            nastavTemu(true);
+        }
+
+        temaBtn.addEventListener('click', function() {
+            const aktualneJeTmava = document.body.classList.contains('tmavy-rezim');
+            nastavTemu(!aktualneJeTmava);
+        });
+
+        // 1. Ovládanie mobilného menu
+        const menuBtn = document.getElementById('menuBtn');
+        const hlavneMenu = document.getElementById('hlavneMenu');
+
+        menuBtn.addEventListener('click', function() {
+            hlavneMenu.classList.toggle('otvorene');
+        });
+
+        const odkazy = hlavneMenu.querySelectorAll('a');
+        odkazy.forEach(function(odkaz) {
+            odkaz.addEventListener('click', function() {
+                hlavneMenu.classList.remove('otvorene');
+            });
+        });
+
+        // 2. Filtrovanie trás podľa náročnosti a názvu pohoria
+        const filterTlacidla = document.querySelectorAll('.filter-btn');
+        const kartyTras = document.querySelectorAll('.karta');
+        const vyhladavanieInput = document.getElementById('vyhladavanieTras');
+        const ziadneTrasy = document.getElementById('ziadneTrasy');
+        let aktivnyFilter = 'vsetky';
+
+        function odstranDiakritiku(text) {
+            return text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+        }
+
+        function filtrujTrasy() {
+            const hladanyText = odstranDiakritiku(vyhladavanieInput ? vyhladavanieInput.value : '');
+            let pocetZobrazenych = 0;
+
+            kartyTras.forEach(function(karta) {
+                const narocnostKarty = karta.getAttribute('data-narocnost');
+                const nazovPohoria = odstranDiakritiku(karta.querySelector('h3').textContent);
+
+                const sediNarocnost = aktivnyFilter === 'vsetky' || aktivnyFilter === narocnostKarty;
+                const sediNazov = hladanyText === '' || nazovPohoria.includes(hladanyText);
+
+                if (sediNarocnost && sediNazov) {
+                    karta.classList.remove('skryta');
+                    pocetZobrazenych++;
+                } else {
+                    karta.classList.add('skryta');
+                }
+            });
+
+            if (ziadneTrasy) {
+                ziadneTrasy.classList.toggle('viditelne', pocetZobrazenych === 0);
+            }
+        }
+
+        filterTlacidla.forEach(function(tlacidlo) {
+            tlacidlo.addEventListener('click', function() {
+                filterTlacidla.forEach(btn => btn.classList.remove('aktivne'));
+                this.classList.add('aktivne');
+                aktivnyFilter = this.getAttribute('data-filter');
+                filtrujTrasy();
+            });
+        });
+
+        if (vyhladavanieInput) {
+            vyhladavanieInput.addEventListener('input', filtrujTrasy);
+        }
+
+        // 2.5 Modálne okno s detailom trasy po kliknutí na kartičku
+        const trasaModal = document.getElementById('trasaModal');
+        const trasaModalZavriet = document.getElementById('trasaModalZavriet');
+        const trasaModalImg = document.getElementById('trasaModalImg');
+        const trasaModalNazov = document.getElementById('trasaModalNazov');
+        const trasaModalPopis = document.getElementById('trasaModalPopis');
+        const trasaModalPrevysenie = document.getElementById('trasaModalPrevysenie');
+        const trasaModalStart = document.getElementById('trasaModalStart');
+        const trasaModalKedyIst = document.getElementById('trasaModalKedyIst');
+
+        function otvorDetailTrasy(karta) {
+            const nazov = karta.querySelector('h3').textContent;
+            const obrazok = karta.querySelector('.karta-obrazok img');
+            const detailPopis = karta.getAttribute('data-detail-popis') || karta.querySelector('.karta-obsah p').textContent;
+            const prevysenie = karta.getAttribute('data-prevysenie') || 'Neuvedené';
+            const start = karta.getAttribute('data-start') || 'Neuvedené';
+            const kedyIst = karta.getAttribute('data-kedy-ist') || 'Neuvedené';
+
+            trasaModalNazov.textContent = nazov;
+            trasaModalImg.src = obrazok ? obrazok.src : '';
+            trasaModalImg.alt = obrazok ? obrazok.alt : nazov;
+            trasaModalPopis.textContent = detailPopis;
+            trasaModalPrevysenie.textContent = prevysenie;
+            trasaModalStart.textContent = start;
+            trasaModalKedyIst.textContent = kedyIst;
+
+            trasaModal.classList.add('otvoreny');
+        }
+
+        function zavriDetailTrasy() {
+            trasaModal.classList.remove('otvoreny');
+        }
+
+        kartyTras.forEach(function(karta) {
+            karta.addEventListener('click', function() {
+                otvorDetailTrasy(karta);
+            });
+        });
+
+        if (trasaModalZavriet) {
+            trasaModalZavriet.addEventListener('click', zavriDetailTrasy);
+        }
+
+        if (trasaModal) {
+            trasaModal.addEventListener('click', function(udalost) {
+                if (udalost.target === trasaModal) {
+                    zavriDetailTrasy();
+                }
+            });
+        }
+
+        // 3. Lightbox - zväčšenie fotky z galérie na celú obrazovku
+        const lightbox = document.getElementById('lightbox');
+        const lightboxImg = document.getElementById('lightboxImg');
+        const fotkyGalerie = document.querySelectorAll('.foto-polozka img');
+
+        fotkyGalerie.forEach(function(fotka) {
+            fotka.addEventListener('click', function() {
+                lightboxImg.src = this.src;
+                lightboxImg.alt = this.alt;
+                lightbox.classList.add('otvoreny');
+            });
+        });
+
+        lightbox.addEventListener('click', function() {
+            lightbox.classList.remove('otvoreny');
+        });
+
+        document.addEventListener('keydown', function(udalost) {
+            if (udalost.key === 'Escape') {
+                lightbox.classList.remove('otvoreny');
+                zavriDetailTrasy();
+            }
+        });
+
+        // 4. Tlačidlo na návrat hore pri scrollovaní
+        const spatHoreBtn = document.getElementById('spatHoreBtn');
+
+        window.addEventListener('scroll', function() {
+            if (window.scrollY > 300) {
+                spatHoreBtn.classList.add('viditelne');
+            } else {
+                spatHoreBtn.classList.remove('viditelne');
+            }
+        });
+
+        spatHoreBtn.addEventListener('click', function() {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        });
+
+        // 5. Plynulé objavovanie sekcií a kartičiek pri scrollovaní
+        const sledovac = new IntersectionObserver(function(polozky, observer) {
+            polozky.forEach(function(polozka) {
+                if (polozka.isIntersecting) {
+                    const prvok = polozka.target;
+                    prvok.classList.add('viditelne');
+
+                    const oneskorenie = parseFloat(getComputedStyle(prvok).transitionDelay) || 0;
+                    const trvanie = parseFloat(getComputedStyle(prvok).transitionDuration) || 0.6;
+                    setTimeout(function() {
+                        prvok.classList.add('hotovo');
+                    }, (oneskorenie + trvanie) * 1000 + 50);
+
+                    observer.unobserve(prvok);
+                }
+            });
+        }, {
+            threshold: 0.15
+        });
+
+        const animovanePrvky = document.querySelectorAll('.animuj');
+        animovanePrvky.forEach(function(prvok) {
+            sledovac.observe(prvok);
+        });
+
+        // 6. Rozbehnutie čísel v štatistikách od 0 po zobrazení na obrazovke
+        function animujStatistiku(prvok, trvanie = 1200) {
+            const ciel = parseFloat(prvok.getAttribute('data-ciel'));
+            const desatinne = parseInt(prvok.getAttribute('data-desatinne') || '0', 10);
+            const pripona = prvok.getAttribute('data-pripona') || '';
+            const zaciatok = performance.now();
+
+            function formatujCislo(hodnota) {
+                if (desatinne > 0) {
+                    return hodnota.toFixed(desatinne).replace('.', ',') + pripona;
+                }
+                return Math.round(hodnota).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + pripona;
+            }
+
+            function krok(aktualnyCas) {
+                const uplynulyCas = aktualnyCas - zaciatok;
+                const pomer = Math.min(uplynulyCas / trvanie, 1);
+                const spomalenyPomer = 1 - Math.pow(1 - pomer, 3);
+                const aktualnaHodnota = ciel * spomalenyPomer;
+
+                prvok.textContent = formatujCislo(aktualnaHodnota);
+
+                if (pomer < 1) {
+                    requestAnimationFrame(krok);
+                } else {
+                    prvok.textContent = formatujCislo(ciel);
+                }
+            }
+
+            requestAnimationFrame(krok);
+        }
+
+        const statistikySekcia = document.getElementById('statistiky');
+        const statistickeCisla = document.querySelectorAll('.stat-cislo');
+
+        if (statistikySekcia && statistickeCisla.length > 0) {
+            const sledovacStatistik = new IntersectionObserver(function(polozky, observer) {
+                polozky.forEach(function(polozka) {
+                    if (polozka.isIntersecting) {
+                        statistickeCisla.forEach(function(cislo) {
+                            animujStatistiku(cislo, 1200);
+                        });
+                        observer.unobserve(polozka.target);
+                    }
+                });
+            }, {
+                threshold: 0.25
+            });
+
+            sledovacStatistik.observe(statistikySekcia);
+        }
+
+        // 7. Interaktívny checklist výbavy s ukladaním do localStorage
+        const checklistPolozky = document.querySelectorAll('#checklistVybavy li');
+        const checklistStav = document.getElementById('checklistStav');
+        const resetChecklistBtn = document.getElementById('resetChecklistBtn');
+        const KLUC_CHECKLISTU = 'horskySprievodcaChecklist';
+
+        function nacitajUlozenyStav() {
+            try {
+                return JSON.parse(localStorage.getItem(KLUC_CHECKLISTU)) || {};
+            } catch (e) {
+                return {};
+            }
+        }
+
+        function aktualizujStavChecklistu() {
+            const ulozene = nacitajUlozenyStav();
+            let pocetZbalenych = 0;
+
+            checklistPolozky.forEach(function(li) {
+                const id = li.getAttribute('data-id');
+                const checkbox = li.querySelector('input[type="checkbox"]');
+                const jeOznacene = Boolean(ulozene[id]);
+
+                checkbox.checked = jeOznacene;
+                li.classList.toggle('odskrtnute', jeOznacene);
+
+                if (jeOznacene) {
+                    pocetZbalenych++;
+                }
+            });
+
+            if (checklistStav) {
+                checklistStav.textContent = `Zbalené: ${pocetZbalenych} / ${checklistPolozky.length}`;
+            }
+        }
+
+        checklistPolozky.forEach(function(li) {
+            const id = li.getAttribute('data-id');
+            const checkbox = li.querySelector('input[type="checkbox"]');
+
+            checkbox.addEventListener('change', function() {
+                const ulozene = nacitajUlozenyStav();
+                ulozene[id] = checkbox.checked;
+                localStorage.setItem(KLUC_CHECKLISTU, JSON.stringify(ulozene));
+                aktualizujStavChecklistu();
+            });
+        });
+
+        if (resetChecklistBtn) {
+            resetChecklistBtn.addEventListener('click', function() {
+                localStorage.removeItem(KLUC_CHECKLISTU);
+                aktualizujStavChecklistu();
+            });
+        }
+
+        aktualizujStavChecklistu();
+    </script>
+
+</body>
+</html>
+  
